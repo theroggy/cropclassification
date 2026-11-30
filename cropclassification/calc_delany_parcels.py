@@ -148,6 +148,9 @@ def run_predict_parcels(
         if best_model is not None:
             input_model_to_use_path = best_model["path"]
 
+    if input_model_to_use_path is None:
+        raise ValueError(f"No trained model found in {model_dir}")
+
     if not input_model_to_use_path.exists():
         raise ValueError(
             "Input file input_model_to_use_path doesn't exist: "
