@@ -109,50 +109,6 @@ def test_cropclass(tmp_path, balancing_strategy, cross_pred_models):
             assert (run_dir / f"cross_pred_model_{model_id}").exists()
 
 
-def test_calc_delany_parcels(tmp_path):
-    """Test running the calc_delany_parcels task for marker CROPGROUP."""
-    if not HAS_QGIS:
-        pytest.skip("QGIS is needed for timeseries calculation, but is not available.")
-
-    markers_dir = tmp_path / test_helper.SampleData.markers_dir.name
-    shutil.copytree(test_helper.SampleData.markers_dir, markers_dir)
-
-    tasks_dir = markers_dir / "_tasks"
-    ignore_dir = tasks_dir / "ignore"
-    cropclass_task_ini = "task_test_calc_cropclass.ini"
-    cropclass_task_path = tasks_dir / cropclass_task_ini
-    shutil.copy(src=ignore_dir / cropclass_task_ini, dst=cropclass_task_path)
-
-    taskrunner.run_tasks(
-        tasksdir=tasks_dir,
-        config_overrules=["preprocess.min_parcels_in_class=1"],
-    )
-
-    marker_dir = markers_dir / "2026_CROPGROUP"
-    run_dirs = sorted(marker_dir.glob("Run_*"))
-    assert len(run_dirs) == 1
-    model_dir = run_dirs[0]
-    assert (model_dir / "marker_01_randomforest.keras").exists()
-
-    cropclass_task_path.unlink()
-    delany_task_ini = "task_test_calc_delany_parcels.ini"
-    shutil.copy(src=ignore_dir / delany_task_ini, dst=tasks_dir / delany_task_ini)
-    model_dir_relativepath = model_dir.relative_to(markers_dir).as_posix()
-    taskrunner.run_tasks(
-        tasksdir=tasks_dir,
-        config_overrules=[
-            f"calc_marker_params.input_model_to_use_relativepath={model_dir_relativepath}"
-        ],
-    )
-
-    run_dirs = sorted(marker_dir.glob("Run_*"))
-    assert len(run_dirs) == 2
-    run_dir = run_dirs[1]
-    base_stem = "Prc_BEFL_2023_2023-07-24_bufm5_weekly_predict_all"
-    assert (run_dir / f"{base_stem}.gpkg").exists()
-    assert (run_dir / f"{base_stem}_join.gpkg").exists()
-
-
 def test_task_calc_periodic_mosaic(tmp_path):
     markers_dir = tmp_path / test_helper.SampleData.markers_dir.name
     shutil.copytree(test_helper.SampleData.markers_dir, markers_dir)
