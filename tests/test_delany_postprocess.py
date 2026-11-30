@@ -93,8 +93,7 @@ def test_run_rejects_invalid_parameters(
 @pytest.mark.parametrize("threshold", [0, 0.5, 1])
 def test_validate_neighbour_intersection_threshold_accepts_values_in_range(threshold):
     assert (
-        delany_postprocess._validate_neighbour_intersection_threshold(threshold)
-        is None
+        delany_postprocess._validate_neighbour_intersection_threshold(threshold) is None
     )
 
 
