@@ -142,6 +142,7 @@ def run_predict_parcels(
     model_dir = conf.paths.getpath("model_dir") / input_model_to_use_relativepath
 
     # Check if a model exists already
+    input_model_to_use_path = None
     if model_dir is not None:
         best_model = mh.get_best_model(model_dir, acc_metric_mode="min")
         if best_model is not None:
@@ -372,6 +373,11 @@ def run_predict_parcels(
         minimum_parcel_area=conf.calc_delany_parcels_params.getfloat(
             "minimum_parcel_area"
         ),
+        parcel_intersection_ratio=conf.calc_delany_parcels_params.getfloat(
+            "parcel_intersection_ratio"
+        ),
+        nb_parallel=conf.general.getint("nb_parallel"),
+        force=False,
     )
 
     logging.shutdown()

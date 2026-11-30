@@ -26,8 +26,9 @@ def main() -> None:
     simplify_tolerance = 10
     negative_buffer_distance = 5
     minimum_parcel_area = 10
-    parcel_prediction_path = x_dir() / "Monitoring/Markers/dev/2026_CROPGROUP/Run_2026-10-22_001/Prc_BEFL_2026_2026-08-10_bufm5_weekly_predict_all.gpkg"
-    delany_prediction_path = x_dir() / f"Monitoring/Markers/dev/2026_CROPGROUP/Run_2026-11-18_001/2026_s2_bufm5_weekly_predict_all.gpkg"
+    parcel_intersection_ratio = 0.30
+    parcel_prediction_path = x_dir() / "Monitoring/Markers/dev/2026_CROPGROUP/Run_2026-11-20_001/Prc_BEFL_2026_2026-11-18_delany_bufm5_weekly_predict_all.gpkg"
+    delany_prediction_path = x_dir() / "Monitoring/Markers/dev/2026_CROPGROUP/Run_2026-11-20_002/2026_s2_bufm5_weekly_predict_all.gpkg"
 
     # RUN
     try:
@@ -37,6 +38,9 @@ def main() -> None:
             simplify_tolerance=simplify_tolerance,
             negative_buffer_distance=negative_buffer_distance,
             minimum_parcel_area=minimum_parcel_area,
+            parcel_intersection_ratio=parcel_intersection_ratio,
+            nb_parallel=8,
+            force=False,
         )
         logger.info("Script successfully executed.")
     except Exception as e:
@@ -44,3 +48,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
