@@ -340,28 +340,28 @@ def _add_overlap_flag(
         input2_path=neighbours_intersections_path,
         output_path=output_path,
         sql_stmt="""
-            SELECT layer1.{input1_geometrycolumn}
-                {layer1_columns_prefix_alias_str},
-                CASE WHEN EXISTS (
-                    SELECT 1
-                    FROM {input2_databasename}."rtree_{input2_layer}_{input2_geometrycolumn}"
-                        layer2tree
-                        JOIN {input2_databasename}."{input2_layer}" layer2
-                            ON layer2.rowid = layer2tree.id
-                    WHERE layer2tree.minx <= ST_MaxX(layer1.{input1_geometrycolumn})
-                        AND layer2tree.maxx >= ST_MinX(layer1.{input1_geometrycolumn})
-                        AND layer2tree.miny <= ST_MaxY(layer1.{input1_geometrycolumn})
-                        AND layer2tree.maxy >= ST_MinY(layer1.{input1_geometrycolumn})
-                        AND layer2.delany_area > 0
-                        AND layer2.possible_crop_from_neighbour = 1
-                        AND ST_Intersects(
-                            layer1.{input1_geometrycolumn},
-                            layer2.{input2_geometrycolumn}
-                        ) = 1
-                ) THEN 1 ELSE 0 END AS possible_crop_from_neighbour
-            FROM {input1_databasename}."{input1_layer}" layer1
-            WHERE 1=1
-            {batch_filter}
+        SELECT layer1.{input1_geometrycolumn}
+            {layer1_columns_prefix_alias_str},
+            CASE WHEN EXISTS (
+               SELECT 1
+               FROM {input2_databasename}."rtree_{input2_layer}_{input2_geometrycolumn}"
+                    layer2tree
+                    JOIN {input2_databasename}."{input2_layer}" layer2
+                        ON layer2.rowid = layer2tree.id
+              WHERE layer2tree.minx <= ST_MaxX(layer1.{input1_geometrycolumn})
+                    AND layer2tree.maxx >= ST_MinX(layer1.{input1_geometrycolumn})
+                    AND layer2tree.miny <= ST_MaxY(layer1.{input1_geometrycolumn})
+                    AND layer2tree.maxy >= ST_MinY(layer1.{input1_geometrycolumn})
+                    AND layer2.delany_area > 0
+                    AND layer2.possible_crop_from_neighbour = 1
+                    AND ST_Intersects(
+                        layer1.{input1_geometrycolumn},
+                        layer2.{input2_geometrycolumn}
+                    ) = 1
+            ) THEN 1 ELSE 0 END AS possible_crop_from_neighbour
+        FROM {input1_databasename}."{input1_layer}" layer1
+        WHERE 1=1
+        {batch_filter}
         """,
         input1_columns_prefix="",
         nb_parallel=nb_parallel,
