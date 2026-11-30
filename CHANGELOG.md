@@ -53,6 +53,10 @@
 - Add first version of a cover/bare soil marker (#168, #200)
 - Avoid high committed memory for zonal stats calculation (#197)
 - General small improvements, e.g. save randomforest models compressed,.. (#144)
+- Improve Delany postprocessing by cleaning and simplifying Delany coverage, filtering
+  parcel intersections by area, and flagging multi-crop parcels with qualifying
+  non-largest overlaps as possible crops from neighbours; preserve `alv_nummer` in the
+  intersection output.
 
 ### Bugs fixed
 
