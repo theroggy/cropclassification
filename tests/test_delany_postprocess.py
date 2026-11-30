@@ -1,9 +1,67 @@
+from contextlib import nullcontext
+from types import SimpleNamespace
+
 import geofileops as gfo
 import geopandas as gpd
 import pytest
 from shapely.geometry import box
 
 from cropclassification.postprocess import delany_postprocess
+
+
+def test_prepare_delany_coverage_cleans_and_simplifies_with_expected_paths(
+    tmp_path, monkeypatch
+):
+    delany_path = tmp_path / "delany.gpkg"
+    calls = []
+
+    def clean_coverage(**kwargs):
+        calls.append(("clean_coverage", kwargs))
+        return nullcontext()
+
+    def simplify_coverage(**kwargs):
+        calls.append(("simplify_coverage", kwargs))
+        return nullcontext()
+
+    monkeypatch.setattr(
+        delany_postprocess,
+        "gdal",
+        SimpleNamespace(
+            alg=SimpleNamespace(
+                vector=SimpleNamespace(
+                    clean_coverage=clean_coverage,
+                    simplify_coverage=simplify_coverage,
+                )
+            )
+        ),
+    )
+
+    result = delany_postprocess._prepare_delany_coverage(
+        delany_path, simplify_tolerance=1.25
+    )
+
+    clean_path = tmp_path / "delany_clean_coverage.gpkg"
+    simplify_path = tmp_path / "delany_simplify_tolerance_1.25.gpkg"
+    assert result == simplify_path
+    assert calls == [
+        (
+            "clean_coverage",
+            {
+                "input": delany_path,
+                "output": clean_path,
+                "overwrite": True,
+            },
+        ),
+        (
+            "simplify_coverage",
+            {
+                "input": clean_path,
+                "output": simplify_path,
+                "tolerance": 1.25,
+                "overwrite": True,
+            },
+        ),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -30,6 +88,24 @@ def test_run_rejects_invalid_parameters(
             minimum_parcel_area=minimum_parcel_area,
             parcel_intersection_ratio=parcel_intersection_ratio,
         )
+
+
+@pytest.mark.parametrize("threshold", [0, 0.5, 1])
+def test_validate_neighbour_intersection_threshold_accepts_values_in_range(threshold):
+    assert (
+        delany_postprocess._validate_neighbour_intersection_threshold(threshold)
+        is None
+    )
+
+
+@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan")])
+def test_validate_neighbour_intersection_threshold_rejects_values_out_of_range(
+    threshold,
+):
+    with pytest.raises(
+        ValueError, match="neighbour_intersection_threshold must be between 0 and 1"
+    ):
+        delany_postprocess._validate_neighbour_intersection_threshold(threshold)
 
 
 def test_run_rejects_missing_input_paths(tmp_path):
