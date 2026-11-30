@@ -84,9 +84,7 @@ def test_buffer_delany_prediction_forwards_buffer_and_area_options(
     ]
 
 
-def test_intersect_predictions_forwards_area_filter_and_columns(
-    tmp_path, monkeypatch
-):
+def test_intersect_predictions_forwards_area_filter_and_columns(tmp_path, monkeypatch):
     parcels_path = tmp_path / "parcels.gpkg"
     delany_path = tmp_path / "delany.gpkg"
     buffered_path = tmp_path / "delany_buffered.gpkg"

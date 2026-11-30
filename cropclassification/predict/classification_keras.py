@@ -310,9 +310,7 @@ def predict_proba(
     column_class = conf.columns["class"]
     column_class_declared = conf.columns["class_declared"]
     parcel_df.reset_index(inplace=True)
-    if (
-        conf.columns["id"] not in parcel_df.columns
-    ):
+    if conf.columns["id"] not in parcel_df.columns:
         message = (
             f"Column {conf.columns['id']} is mandatory for input parameter parcel_df!"
         )

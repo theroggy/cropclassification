@@ -77,9 +77,9 @@ def calc_top_classes_and_consolidation(
     classes_to_ignore = conf.marker.getlist("classes_to_ignore")
     class_declared_column = conf.columns["class_declared"]
     if class_declared_column in pred_df.columns:
-        pred_df.loc[
-            pred_df[class_declared_column].isin(classes_to_ignore), "pred1"
-        ] = pred_df[class_declared_column]
+        pred_df.loc[pred_df[class_declared_column].isin(classes_to_ignore), "pred1"] = (
+            pred_df[class_declared_column]
+        )
     # For all other parcels without prediction there must have been no data
     # available for a classification, so set prediction to NODATA
     pred_df.fillna({"pred1": "NODATA"}, inplace=True)
